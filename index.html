@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aventura Matemática de Comercio N°39 - ¡Comercialinos en acción!</title>
+  <!-- Google Fonts for premium gaming look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Orbitron:wght@400..900&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+  <!-- jsPDF CDN for printing sheets -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Wrapper with 16:9 Aspect Ratio aspect locking -->
+  <div id="app-wrapper">
+    <div id="game-container">
+
+      <!-- ================= 1. START MENU SCREEN ================= -->
+      <div id="screen-menu" class="screen active">
+        <div class="menu-decorations">
+          <div class="cloud cloud-1"></div>
+          <div class="cloud cloud-2"></div>
+        </div>
+        <div class="menu-header">
+          <h1 class="game-title">
+            <span class="title-top">Gerardo Patiño López</span>
+            <span class="title-bottom">COMERCIO N°39</span>
+          </h1>
+          <p class="game-subtitle">¡Comercialinos en acción! ¡Salva a tu hermano multiplicando!</p>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-play" class="btn btn-primary btn-large"><span>🎮 JUGAR</span></button>
+          <div class="menu-sub-buttons-row">
+            <button id="btn-shop" class="btn btn-secondary"><span>🛍️ TIENDA</span></button>
+            <button id="btn-achievements" class="btn btn-secondary"><span>🏆 LOGROS</span></button>
+          </div>
+          <div class="menu-sub-buttons-row">
+            <button id="btn-parents" class="btn btn-secondary"><span>👨‍👩‍👧 PADRES</span></button>
+            <button id="btn-daily-gift" class="btn btn-secondary btn-daily-reward-pulsing"><span>📅 REGALO</span></button>
+          </div>
+          <button id="btn-settings" class="btn btn-icon-text"><span>⚙️ AJUSTES</span></button>
+        </div>
+
+        <!-- Float coins display -->
+        <div class="menu-coins">
+          <span class="coin-icon">🪙</span>
+          <span id="menu-coins-count">0</span> Monedas
+        </div>
+      </div>
+
+      <!-- ================= 2. MAP & LEVEL SELECTION SCREEN ================= -->
+      <div id="screen-map" class="screen hidden">
+        <div class="map-header">
+          <button id="btn-map-back" class="btn-back"><span>🏠 Menú</span></button>
+          <h2>Mapa de las Tablas - Comercio N°39</h2>
+          <div class="map-coins">
+            <span class="coin-icon">🪙</span>
+            <span id="map-coins-count">0</span>
+          </div>
+        </div>
+
+        <!-- World selector tabs -->
+        <div class="world-tabs">
+          <button class="world-tab active" data-world="1">Mundo 1: Bosque</button>
+          <button class="world-tab" data-world="2">Mundo 2: Océano</button>
+          <button class="world-tab" data-world="3">Mundo 3: Sombras</button>
+          <button class="world-tab" data-world="4">Mundo 4: Galaxia</button>
+        </div>
+
+        <!-- Worlds Map Containers -->
+        <div class="worlds-container">
+          <!-- World 1: Forest -->
+          <div id="world-map-1" class="world-map active">
+            <div class="world-description">
+              <h3>🌳 Bosque del Gerardo Patiño López (Tablas 1-5)</h3>
+              <p>¡Comercialinos en acción! Tablas del <strong>1 al 5</strong>. Golem de Madera.</p>
+            </div>
+            <div class="level-grid" id="grid-world-1"></div>
+          </div>
+
+          <!-- World 2: Ocean -->
+          <div id="world-map-2" class="world-map">
+            <div class="world-description">
+              <h3>🌊 Océano Comercialino (Tablas 6-8)</h3>
+              <p>Aprende las tablas del <strong>6 al 8</strong> capitaneando el barco de Comercio N°39.</p>
+            </div>
+            <div class="level-grid" id="grid-world-2"></div>
+          </div>
+
+          <!-- World 3: Shadows -->
+          <div id="world-map-3" class="world-map">
+            <div class="world-description">
+              <h3>🏰 Reino de las Sombras de Comercio (Tablas 9-10)</h3>
+              <p>Cálculo de tablas de <strong>9 y 10</strong> con paréntesis en las tinieblas de Comercio.</p>
+            </div>
+            <div class="level-grid" id="grid-world-3"></div>
+          </div>
+
+          <!-- World 4: Galaxy -->
+          <div id="world-map-4" class="world-map">
+            <div class="world-description">
+              <h3>🚀 Galaxia Gerardo Patiño López (Complejo)</h3>
+              <p>¡Gran desafío para comercialinos en acción! Operaciones combinadas y problemas.</p>
+            </div>
+            <div class="level-grid" id="grid-world-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 3. GAME RUN SCREEN ================= -->
+      <div id="screen-game" class="screen hidden">
+        <!-- Canvas Render container -->
+        <div class="canvas-wrapper">
+          <canvas id="game-canvas"></canvas>
+        </div>
+
+        <!-- Question Panel Overlay -->
+        <div id="question-panel">
+          <div class="streak-badge" id="streak-badge">Racha: 0 🔥</div>
+          <div class="question-container">
+            <div class="question-label">¿Cuánto es?</div>
+            <div class="question-text" id="question-text">7 × 8</div>
+          </div>
+          <div class="answers-grid" id="answers-grid">
+            <button class="btn btn-answer" data-index="0"><span>54</span></button>
+            <button class="btn btn-answer" data-index="1"><span>56</span></button>
+            <button class="btn btn-answer" data-index="2"><span>48</span></button>
+            <button class="btn btn-answer" data-index="3"><span>63</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 4. SHOP SCREEN (La Tienda) ================= -->
+      <div id="screen-shop" class="screen hidden">
+        <div class="shop-header">
+          <button id="btn-shop-back" class="btn-back"><span>🏠 Volver</span></button>
+          <h2>Tienda de Akio</h2>
+          <div class="shop-wallet">
+            <span class="coin-icon">🪙</span>
+            <span id="shop-coins-count">0</span> Monedas
+          </div>
+        </div>
+
+        <div class="shop-content">
+          <!-- Left side: Live character Preview -->
+          <div class="shop-preview-panel">
+            <h3>Previsualización</h3>
+            <div class="shop-canvas-container">
+              <canvas id="shop-preview-canvas" width="200" height="240"></canvas>
+            </div>
+            <div class="preview-description" id="preview-desc">
+              Selecciona objetos para probártelos.
+            </div>
+          </div>
+
+          <!-- Right side: Category Tabs and Items Grid -->
+          <div class="shop-store-panel">
+            <div class="shop-tabs">
+              <button class="shop-tab active" data-cat="ropa">👕 Ropa</button>
+              <button class="shop-tab" data-cat="sombrero">🎩 Sombreros</button>
+              <button class="shop-tab" data-cat="arma">⚔️ Armas</button>
+              <button class="shop-tab" data-cat="mochila">🎒 Mochilas</button>
+              <button class="shop-tab" data-cat="alas">🕊️ Alas</button>
+              <button class="shop-tab" data-cat="mascota">🐱 Mascotas</button>
+              <button class="shop-tab" data-cat="aura">✨ Auras</button>
+            </div>
+
+            <div class="shop-items-scroll">
+              <div class="shop-items-grid" id="shop-items-grid">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 5. PARENTS ZONE SCREEN (Descarga PDF) ================= -->
+      <div id="screen-parents" class="screen hidden">
+        <div class="parents-header">
+          <button id="btn-parents-back" class="btn-back"><span>🏠 Menú</span></button>
+          <h2>Zona de Padres y Profesores - Comercio N°39</h2>
+          <p>Descargue fichas de ejercicios de multiplicación para comercialinos en acción del Gerardo Patiño López.</p>
+        </div>
+
+        <div class="parents-content">
+          <!-- Left: Preconfigured printable cards -->
+          <div class="parents-templates-section">
+            <h3>🖨️ Fichas Listas para Imprimir</h3>
+            <div class="pdf-templates-list">
+              <div class="pdf-template-card" style="border-left: 6px solid #A8E6CF;">
+                <div>
+                  <h4>Ficha Comercio: Bosque Mágico (1-5)</h4>
+                  <p>Básico para comercialinos en acción.</p>
+                </div>
+                <button class="btn btn-parents-download" data-template="bosque">Descargar 📥</button>
+              </div>
+
+              <div class="pdf-template-card" style="border-left: 6px solid #75E6DA;">
+                <div>
+                  <h4>Ficha Comercio: Océano (6-8)</h4>
+                  <p>Intermedio para comercialinos en acción.</p>
+                </div>
+                <button class="btn btn-parents-download" data-template="oceano">Descargar 📥</button>
+              </div>
+
+              <div class="pdf-template-card" style="border-left: 6px solid #E8D7F1;">
+                <div>
+                  <h4>Ficha Comercio: Sombras (9-10)</h4>
+                  <p>Prioridades y tablas avanzadas.</p>
+                </div>
+                <button class="btn btn-parents-download" data-template="sombras">Descargar 📥</button>
+              </div>
+
+              <div class="pdf-template-card" style="border-left: 6px solid #F3D5C0;">
+                <div>
+                  <h4>Ficha Comercio: Galaxia López</h4>
+                  <p>Operaciones combinadas y desafíos complejos.</p>
+                </div>
+                <button class="btn btn-parents-download" data-template="galaxia">Descargar 📥</button>
+              </div>
+
+              <div class="pdf-template-card" style="border-left: 6px solid #FFF9A6;">
+                <div>
+                  <h4>Gran Desafío Comercialino (1-10)</h4>
+                  <p>Examen general para comercialinos de Comercio.</p>
+                </div>
+                <button class="btn btn-parents-download" data-template="desafio">Descargar 📥</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Custom Worksheet Generator -->
+          <div class="parents-generator-section">
+            <h3>⚙️ Generador de Fichas Personalizadas</h3>
+            <div class="generator-box">
+              <label class="section-label">1. Seleccione las tablas a incluir:</label>
+              <div class="tables-checkbox-grid">
+                <label><input type="checkbox" name="pdf-table" value="1" checked> 1</label>
+                <label><input type="checkbox" name="pdf-table" value="2" checked> 2</label>
+                <label><input type="checkbox" name="pdf-table" value="3" checked> 3</label>
+                <label><input type="checkbox" name="pdf-table" value="4" checked> 4</label>
+                <label><input type="checkbox" name="pdf-table" value="5" checked> 5</label>
+                <label><input type="checkbox" name="pdf-table" value="6"> 6</label>
+                <label><input type="checkbox" name="pdf-table" value="7"> 7</label>
+                <label><input type="checkbox" name="pdf-table" value="8"> 8</label>
+                <label><input type="checkbox" name="pdf-table" value="9"> 9</label>
+                <label><input type="checkbox" name="pdf-table" value="10"> 10</label>
+              </div>
+
+              <div class="row">
+                <div class="col">
+                  <label for="pdf-count">Nº de Ejercicios:</label>
+                  <select id="pdf-count">
+                    <option value="30">30 preguntas</option>
+                    <option value="45">45 preguntas</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label for="pdf-difficulty">Dificultad:</label>
+                  <select id="pdf-difficulty">
+                    <option value="facil">Fácil (Directas)</option>
+                    <option value="medio">Medio (Sumas/Restas)</option>
+                    <option value="dificil">Difícil (Paréntesis/Combinada)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="checkbox-option">
+                <label><input type="checkbox" id="pdf-answers" checked> Incluir hoja de respuestas para padres</label>
+              </div>
+
+              <button id="btn-generate-custom-pdf" class="btn btn-primary btn-full-width">
+                ✨ Generar y Descargar PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Right-Right: Live Worksheet Preview -->
+          <div class="parents-preview-section">
+            <h3>👁️ Vista Previa Ficha A4</h3>
+            <div id="parents-preview-container">
+              <div id="parents-preview-sheet" class="preview-sheet">
+                <div id="preview-header" class="preview-header">
+                  <div id="preview-title" class="preview-title">FICHA BOSQUE MÁGICO</div>
+                  <div id="preview-subtitle" class="preview-subtitle">Temática: Bosque Mágico | Tablas del 1 al 5</div>
+                </div>
+                <div class="preview-student-info">
+                  <div class="preview-info-line">Estudiante: _____________________</div>
+                  <div class="preview-info-line">Fecha: _________  Aciertos: ___/___</div>
+                </div>
+                <div id="preview-questions-grid" class="preview-questions-grid">
+                  <!-- Sample preview list will load dynamically -->
+                </div>
+                <div class="preview-footer">
+                  Plataforma de Akio - ¡Aprende Jugando!
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= 6. ACHIEVEMENTS & STATS SCREEN ================= -->
+      <div id="screen-achievements" class="screen hidden">
+        <div class="achievements-header">
+          <button id="btn-achievements-back" class="btn-back"><span>🏠 Menú</span></button>
+          <h2>Logros y Estadísticas</h2>
+        </div>
+
+        <div class="achievements-content">
+          <!-- Stats card -->
+          <div class="stats-panel">
+            <h3>📈 Tus Estadísticas</h3>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-num" id="stat-accuracy">100%</div>
+                <div class="stat-label">Precisión</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num" id="stat-rank">-</div>
+                <div class="stat-label">Rango Global</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num" id="stat-streak">0</div>
+                <div class="stat-label">Mayor Racha</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num" id="stat-solved">0</div>
+                <div class="stat-label">Preguntas Resueltas</div>
+              </div>
+            </div>
+            <div class="stats-footer-note">
+              * El Rango S se alcanza con más de 95% de precisión en un mínimo de 10 preguntas.
+            </div>
+          </div>
+
+          <!-- Achievements grid list -->
+          <div class="achievements-panel">
+            <h3>🏆 Medallas Desbloqueables</h3>
+            <div class="achievements-list" id="achievements-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 7. STORY MODE OVERLAY SCREEN ================= -->
+      <div id="screen-story" class="screen hidden">
+        <div id="story-panel" class="story-panel">
+          <div class="story-avatar-container" id="story-avatar">
+            <!-- Chibi SVG populated dynamically -->
+          </div>
+          
+          <div class="story-dialogue-box">
+            <div class="story-speaker" id="story-speaker">Akio</div>
+            <div class="story-text" id="story-text">¡Te salvaré, Takuya!</div>
+            
+            <div class="story-controls">
+              <button id="btn-story-skip" class="btn btn-secondary-text">Saltar escena ⏭️</button>
+              <button id="btn-story-next" class="btn btn-primary">Siguiente ➜</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 8. LEVEL COMPLETED MODAL (POPUP) ================= -->
+      <div id="modal-result" class="modal hidden">
+        <div class="modal-content">
+          <h2 id="result-title">¡Misión Cumplida!</h2>
+          
+          <div class="stars-display" id="result-stars">
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+          </div>
+
+          <div class="result-stats">
+            <div class="result-stat-row">
+              <span>Monedas ganadas:</span>
+              <strong id="result-coins-earned" class="text-gold">0</strong>
+            </div>
+            <div class="result-stat-row">
+              <span>Precisión:</span>
+              <strong id="result-precision">100%</strong>
+            </div>
+            <div class="result-stat-row">
+              <span>Puntuación final:</span>
+              <strong id="result-score">0</strong>
+            </div>
+          </div>
+
+          <div class="modal-buttons">
+            <button id="btn-result-retry" class="btn btn-secondary"><span>🔄 Repetir</span></button>
+            <button id="btn-result-continue" class="btn btn-primary"><span>Siguiente ➜</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 9. SETTINGS MODAL ================= -->
+      <div id="modal-settings" class="modal hidden">
+        <div class="modal-content">
+          <h2>Configuración de Sonido</h2>
+          
+          <div class="settings-options">
+            <div class="setting-row">
+              <label>Música de Fondo:</label>
+              <input type="checkbox" id="check-music" checked>
+            </div>
+            
+            <div class="setting-row">
+              <label>Volumen Música:</label>
+              <input type="range" id="slider-music" min="0" max="1" step="0.05" value="0.4">
+            </div>
+
+            <hr class="settings-divider">
+            
+            <div class="setting-row">
+              <label>Efectos de Sonido (SFX):</label>
+              <input type="checkbox" id="check-sfx" checked>
+            </div>
+
+            <div class="setting-row">
+              <label>Volumen SFX:</label>
+              <input type="range" id="slider-sfx" min="0" max="1" step="0.05" value="0.5">
+            </div>
+
+            <hr class="settings-divider">
+
+            <div class="setting-row-centered">
+              <button id="btn-fullscreen" class="btn btn-secondary-text">📺 Modo Pantalla Completa</button>
+            </div>
+
+            <div class="setting-row-centered">
+              <button id="btn-clear-data" class="btn btn-danger-text">⚠️ Borrar Progreso</button>
+            </div>
+          </div>
+
+          <div class="modal-buttons">
+            <button id="btn-settings-close" class="btn btn-primary"><span>Aceptar</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 10. DAILY REWARD MODAL ================= -->
+      <div id="modal-daily-reward" class="modal hidden">
+        <div class="modal-content daily-reward-content">
+          <div class="daily-reward-header">
+            <h2>📅 Calendario de Regalos</h2>
+            <p>¡Vuelve cada día para reclamar tu cofre de monedas!</p>
+          </div>
+          
+          <div class="daily-reward-grid" id="daily-reward-grid">
+            <div class="daily-day-card" data-day="1">
+              <span class="day-label">Día 1</span>
+              <span class="day-icon">🪙</span>
+              <span class="day-gift">10 Monedas</span>
+            </div>
+            <div class="daily-day-card" data-day="2">
+              <span class="day-label">Día 2</span>
+              <span class="day-icon">🪙</span>
+              <span class="day-gift">15 Monedas</span>
+            </div>
+            <div class="daily-day-card" data-day="3">
+              <span class="day-label">Día 3</span>
+              <span class="day-icon">🪙</span>
+              <span class="day-gift">20 Monedas</span>
+            </div>
+            <div class="daily-day-card" data-day="4">
+              <span class="day-label">Día 4</span>
+              <span class="day-icon">🪙</span>
+              <span class="day-gift">25 Monedas</span>
+            </div>
+            <div class="daily-day-card" data-day="5">
+              <span class="day-label">Día 5</span>
+              <span class="day-icon">🪙</span>
+              <span class="day-gift">30 Monedas</span>
+            </div>
+            <div class="daily-day-card" data-day="6">
+              <span class="day-label">Día 6</span>
+              <span class="day-icon">🪙</span>
+              <span class="day-gift">40 Monedas</span>
+            </div>
+            <div class="daily-day-card special-day" data-day="7">
+              <div class="sparkle-effect"></div>
+              <span class="day-label">Día 7</span>
+              <span class="day-icon">🎁</span>
+              <span class="day-gift">75 Monedas</span>
+            </div>
+          </div>
+          
+          <div class="modal-buttons">
+            <button id="btn-claim-daily" class="btn btn-primary btn-large"><span>🎁 Reclamar Regalo</span></button>
+            <button id="btn-close-daily" class="btn btn-secondary"><span>Cerrar</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast notifications for achievements -->
+      <div id="toast-achievement" class="toast hidden">
+        <div class="toast-icon" id="toast-ach-icon">🏆</div>
+        <div class="toast-body">
+          <div class="toast-title">¡Logro Desbloqueado!</div>
+          <div class="toast-desc" id="toast-ach-desc">Completaste el Nivel 1</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JavaScript Modules scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/pdf-generator.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
